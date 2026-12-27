@@ -17,15 +17,23 @@ jobs:
           if [ -f AndroidManifest.xml ]; then mv AndroidManifest.xml app/src/main/; fi
           if [ -f MainActivity.java ]; then mv MainActivity.java app/src/main/java/com/example/snake/; fi
           ls app/build.gradle app/src/main/AndroidManifest.xml app/src/main/java/com/example/snake/MainActivity.java
+          if [ -f icon.png ]; then
+            mkdir -p app/src/main/res/mipmap-xxxhdpi
+            cp icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            sed -i 's|android:label="Snake"|android:icon="@mipmap/ic_launcher" android:label="Snake"|' app/src/main/AndroidManifest.xml
+          fi
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
+
       - run: gradle :app:assembleDebug
+
       - uses: actions/upload-artifact@v6
         with:
           name: snake-apk
